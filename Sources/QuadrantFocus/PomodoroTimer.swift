@@ -16,7 +16,7 @@ enum PomodoroPhase: String {
     var isBreak: Bool { self != .focus }
 
     var tint: Color {
-        isBreak ? Color(red: 0.32, green: 0.78, blue: 0.58) : Color(red: 0.96, green: 0.42, blue: 0.32)
+        Palette.accent  // yellow on the dark focus dial, blue on the white break dial
     }
 }
 

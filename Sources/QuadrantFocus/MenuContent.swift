@@ -1,5 +1,6 @@
 import AppKit
 import SwiftUI
+import ServiceManagement
 
 struct MenuBarLabel: View {
     let timer: PomodoroTimer
@@ -84,6 +85,17 @@ struct MenuContent: View {
         Toggle("Show dial", isOn: Binding(
             get: { dialController.isShown },
             set: { $0 ? dialController.show() : dialController.hide() }
+        ))
+        Toggle("Open at login", isOn: Binding(
+            get: { SMAppService.mainApp.status == .enabled },
+            set: { on in
+                do {
+                    if on { try SMAppService.mainApp.register() }
+                    else { try SMAppService.mainApp.unregister() }
+                } catch {
+                     NSLog("Login item change failed: \(error)")
+                }
+            }
         ))
         Button("Dock dial in top-right corner") { dialController.moveToDefaultPosition() }
         Picker("Dial transparency", selection: $dial.backgroundOpacity) {

@@ -32,7 +32,7 @@ struct TimerQuadrant: View {
                 HStack(spacing: 2) {
                     ForEach(0..<timer.sessionsBeforeLongBreak, id: \.self) { index in
                         Circle()
-                            .fill(index < timer.completedInCycle ? timer.phase.tint : Color.white.opacity(0.2))
+                            .fill(index < timer.completedInCycle ? timer.phase.tint : Color.primary.opacity(0.2))
                             .frame(width: 4, height: 4)
                     }
                 }
@@ -40,7 +40,7 @@ struct TimerQuadrant: View {
 
             Text(timer.remainingText)
                 .font(.system(size: 28, weight: .semibold, design: .rounded).monospacedDigit())
-                .foregroundStyle(.white)
+                .foregroundStyle(Color.primary)
                 .opacity(timer.runState == .idle ? 0.6 : 1)
 
             HStack(spacing: 5) {
@@ -60,8 +60,8 @@ struct MusicQuadrant: View {
     let music: MusicPlayer
     let youtube: YouTubeMonitor
 
-    static let soundsTint = Color(red: 0.62, green: 0.56, blue: 1.0)
-    static let youtubeTint = Color(red: 1.0, green: 0.33, blue: 0.3)
+    static let soundsTint = Palette.accent
+    static let youtubeTint = Palette.text
 
     var body: some View {
         VStack(alignment: .trailing, spacing: 2) {
@@ -80,7 +80,7 @@ struct MusicQuadrant: View {
     private func tab(_ title: String, _ panel: MusicPanel, _ tint: Color) -> some View {
         Text(title)
             .font(.system(size: 9, weight: .bold))
-            .foregroundStyle(music.panel == panel ? tint : .white.opacity(0.35))
+            .foregroundStyle(music.panel == panel ? tint : Color.primary.opacity(0.35))
             .contentShape(Rectangle())
             .onTapGesture { music.panel = panel }
     }
@@ -93,11 +93,11 @@ struct SoundsPlayerView: View {
         VStack(alignment: .trailing, spacing: 2) {
             Text(music.source.name)
                 .font(.system(size: 13, weight: .semibold))
-                .foregroundStyle(.white)
+                .foregroundStyle(Color.primary)
                 .lineLimit(1)
             Text(music.subtitle)
                 .font(.system(size: 9, weight: .medium))
-                .foregroundStyle(music.errorText == nil ? .white.opacity(0.6) : .orange)
+                .foregroundStyle(music.errorText == nil ? Color.primary.opacity(0.6) : .orange)
                 .lineLimit(1)
                 .truncationMode(.tail)
                 .padding(.bottom, 2)
@@ -137,11 +137,11 @@ struct YouTubePlayerView: View {
         VStack(alignment: .trailing, spacing: 2) {
             Text(title)
                 .font(.system(size: 13, weight: .semibold))
-                .foregroundStyle(.white)
+                .foregroundStyle(Color.primary)
                 .lineLimit(1)
             Text(subtitle)
                 .font(.system(size: 9, weight: .medium))
-                .foregroundStyle(warns ? .orange : .white.opacity(0.6))
+                .foregroundStyle(warns ? .orange : Color.primary.opacity(0.6))
                 .lineLimit(1)
                 .padding(.bottom, 2)
             HStack(spacing: 5) {
@@ -162,7 +162,7 @@ struct YouTubePlayerView: View {
 struct TodayQuadrant: View {
     @Bindable var today: TodayModel
 
-    static let tint = Color(red: 0.36, green: 0.78, blue: 0.95)
+    static let tint = Palette.accent
 
     var body: some View {
         VStack(alignment: .trailing, spacing: 3) {
@@ -172,20 +172,20 @@ struct TodayQuadrant: View {
             TextField("What's your focus?", text: $today.intention)
                 .textFieldStyle(.plain)
                 .font(.system(size: 12, weight: .semibold))
-                .foregroundStyle(.white)
+                .foregroundStyle(Color.primary)
                 .multilineTextAlignment(.trailing)
                 .onSubmit { NSApp.keyWindow?.makeFirstResponder(nil) }
             HStack(spacing: 6) {
                 VStack(alignment: .trailing, spacing: 0) {
                     Text("\(today.completedToday) of \(today.dailyGoal)")
                         .font(.system(size: 13, weight: .semibold, design: .rounded).monospacedDigit())
-                        .foregroundStyle(.white)
+                        .foregroundStyle(Color.primary)
                     Text(today.streak == 1 ? "1-day streak" : "\(today.streak)-day streak")
                         .font(.system(size: 9, weight: .medium))
-                        .foregroundStyle(.white.opacity(0.6))
+                        .foregroundStyle(Color.primary.opacity(0.6))
                 }
                 ZStack {
-                    Circle().stroke(Color.white.opacity(0.12), lineWidth: 4)
+                    Circle().stroke(Color.primary.opacity(0.12), lineWidth: 4)
                     Circle()
                         .trim(from: 0, to: today.goalProgress)
                         .stroke(Self.tint, style: StrokeStyle(lineWidth: 4, lineCap: .round))
@@ -202,7 +202,7 @@ struct BreaksQuadrant: View {
     let breaks: BreakIdeas
     let timer: PomodoroTimer
 
-    static let tint = Color(red: 0.32, green: 0.78, blue: 0.58)
+    static let tint = Palette.accent
 
     private var caption: String {
         if timer.phase.isBreak {
@@ -222,12 +222,12 @@ struct BreaksQuadrant: View {
             .foregroundStyle(Self.tint)
             Text(breaks.current.title)
                 .font(.system(size: 13, weight: .semibold))
-                .foregroundStyle(.white)
+                .foregroundStyle(Color.primary)
                 .lineLimit(1)
                 .minimumScaleFactor(0.8)
             Text(breaks.current.detail)
                 .font(.system(size: 9, weight: .medium))
-                .foregroundStyle(.white.opacity(0.6))
+                .foregroundStyle(Color.primary.opacity(0.6))
                 .multilineTextAlignment(.trailing)
                 .lineLimit(2)
                 .fixedSize(horizontal: false, vertical: true)
@@ -256,10 +256,10 @@ struct IconButton: View {
                 Image(systemName: symbol).font(.system(size: 8, weight: .bold))
                 if let label { Text(label).font(.system(size: 9, weight: .bold)) }
             }
-            .foregroundStyle(.white)
+            .foregroundStyle(Color.primary)
             .frame(minWidth: 20, minHeight: 20)
             .padding(.horizontal, label == nil ? 0 : 2)
-            .background(Capsule().fill(Color.white.opacity(prominent ? 0.22 : 0.1)))
+            .background(Capsule().fill(Color.primary.opacity(prominent ? 0.22 : 0.1)))
             .opacity(isEnabled ? 1 : 0.35)
             .contentShape(Capsule())
         }

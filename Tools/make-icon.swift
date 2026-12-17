@@ -16,39 +16,41 @@ struct Wedge: Shape {
 }
 
 struct Icon: View {
-    let coral = Color(red: 0.96, green: 0.42, blue: 0.32)
-    let violet = Color(red: 0.62, green: 0.56, blue: 1.0)
-    let sky = Color(red: 0.36, green: 0.78, blue: 0.95)
-    let mint = Color(red: 0.32, green: 0.78, blue: 0.58)
+    // "Golden Twilight" palette, same as Sources/QuadrantFocus/Palette.swift.
+    let ink = Color(red: 0x00/255, green: 0x08/255, blue: 0x14/255)
+    let midnight = Color(red: 0x00/255, green: 0x1D/255, blue: 0x3D/255)
+    let blue = Color(red: 0x00/255, green: 0x35/255, blue: 0x66/255)
+    let gold = Color(red: 0xFF/255, green: 0xC3/255, blue: 0x00/255)
+    let yellow = Color(red: 0xFF/255, green: 0xD6/255, blue: 0x0A/255)
 
     var body: some View {
         ZStack {
             // macOS icon tile: 824pt rounded square centred on a 1024 canvas.
             RoundedRectangle(cornerRadius: 185, style: .continuous)
-                .fill(LinearGradient(colors: [Color(white: 0.2), Color(white: 0.09)], startPoint: .top, endPoint: .bottom))
+                .fill(LinearGradient(colors: [midnight, ink], startPoint: .top, endPoint: .bottom))
                 .frame(width: 824, height: 824)
                 .shadow(color: .black.opacity(0.35), radius: 14, y: 8)
 
             ZStack {
-                Circle().fill(Color(white: 0.06))
-                Wedge(start: 180).fill(violet.opacity(0.22))   // top-left: music
-                Wedge(start: 270).fill(sky.opacity(0.22))      // top-right: now
-                Wedge(start: 0).fill(mint.opacity(0.22))       // bottom-right: breaks
+                Circle().fill(ink)
+                Wedge(start: 180).fill(blue)   // top-left: music
+                Wedge(start: 270).fill(blue.opacity(0.45))      // top-right: now
+                Wedge(start: 0).fill(gold.opacity(0.3))       // bottom-right: breaks
                 Wedge(start: 90).fill(                          // bottom-left: timer, lit
-                    LinearGradient(colors: [coral, Color(red: 1.0, green: 0.58, blue: 0.4)],
+                    LinearGradient(colors: [gold, yellow],
                                    startPoint: .bottomLeading, endPoint: .center)
                 )
                 Path { p in
                     p.move(to: CGPoint(x: 300, y: 0)); p.addLine(to: CGPoint(x: 300, y: 600))
                     p.move(to: CGPoint(x: 0, y: 300)); p.addLine(to: CGPoint(x: 600, y: 300))
                 }
-                .stroke(Color(white: 0.06), lineWidth: 14)
+                .stroke(ink, lineWidth: 14)
                 Circle().stroke(Color.white.opacity(0.1), lineWidth: 6)
                 Circle()
                     .fill(Color.white)
                     .frame(width: 112, height: 112)
                     .shadow(color: .black.opacity(0.4), radius: 8, y: 3)
-                Circle().fill(coral).frame(width: 52, height: 52)
+                Circle().fill(ink).frame(width: 52, height: 52)
             }
             .frame(width: 600, height: 600)
         }

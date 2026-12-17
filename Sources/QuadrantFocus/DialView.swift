@@ -87,6 +87,7 @@ struct DialView: View {
         .compositingGroup()
         .shadow(color: .black.opacity(0.35), radius: 8, y: 3)
         .frame(width: DialMetrics.side, height: DialMetrics.side)
+        .environment(\.colorScheme, timer.phase.isBreak ? .light : .dark)  // white dial during breaks
         .animation(springy, value: mode)
     }
 
@@ -102,7 +103,7 @@ struct DialView: View {
 
     private var disk: some View {
         ZStack {
-            Circle().fill(Color(white: 0.08).opacity(dial.backgroundOpacity))
+            Circle().fill(Palette.background.opacity(timer.phase.isBreak ? max(dial.backgroundOpacity, 0.93) : dial.backgroundOpacity))  // keep the break dial clearly white
             ForEach(Quadrant.allCases) { quadrant in
                 quadrantLayer(quadrant)
             }
@@ -110,7 +111,7 @@ struct DialView: View {
                 p.move(to: CGPoint(x: R, y: 0)); p.addLine(to: CGPoint(x: R, y: 2 * R))
                 p.move(to: CGPoint(x: 0, y: R)); p.addLine(to: CGPoint(x: 2 * R, y: R))
             }
-            .stroke(Color.white.opacity(0.08), lineWidth: 1)
+            .stroke(Palette.divider, lineWidth: 1)
             .opacity(mode == .dot ? 0 : 1)
             .allowsHitTesting(false)
         }
@@ -123,7 +124,7 @@ struct DialView: View {
         let isSelected = quadrant == dial.selected
         return ZStack {
             QuarterWedge()
-                .fill(isSelected ? Color.white.opacity(0.05) : Color.clear)
+                .fill(isSelected ? Palette.selection : Color.clear)
                 .contentShape(QuarterWedge())
                 .onTapGesture { if !isSelected { dial.select(quadrant) } }
 
@@ -138,7 +139,7 @@ struct DialView: View {
                     Image(systemName: quadrant.symbol).font(.system(size: 17, weight: .medium))
                     Text(quadrant.title).font(.system(size: 10, weight: .semibold))
                 }
-                .foregroundStyle(.white.opacity(0.55))
+                .foregroundStyle(Color.primary.opacity(0.55))
                 .rotationEffect(.degrees(-(Double(quadrant.rawValue) * 90 + dial.diskAngle)))
                 .position(x: R * 0.58, y: R * 1.42)
                 .allowsHitTesting(false)
@@ -180,11 +181,11 @@ struct DialView: View {
         let geometry: (start: Double, full: Double, radius: CGFloat) = switch mode {
         case .dot: (-90, 360, DialMetrics.dotRadius - 3)
         case .quarter: (90, 90, R - 3)
-        case .full: (-90, 360, R - 3)
+        case .full: (90, 90, R - 3)
         }
         return ZStack {
             ArcShape(start: geometry.start, sweep: geometry.full, radius: geometry.radius)
-                .stroke(Color.white.opacity(0.1), lineWidth: 3)
+                .stroke(Palette.track, lineWidth: 3)
             ArcShape(start: geometry.start, sweep: geometry.full * timer.progress, radius: geometry.radius)
                 .stroke(timer.phase.tint, style: StrokeStyle(lineWidth: 3, lineCap: .round))
         }
@@ -201,7 +202,7 @@ struct DialView: View {
             .overlay {
                 Image(systemName: timer.isRunning ? "pause.fill" : "play.fill")
                     .font(.system(size: 12, weight: .bold))
-                    .foregroundStyle(.white)
+                    .foregroundStyle(Palette.onAccent)
                     .opacity(mode == .full ? 1 : 0)
             }
             .contentShape(Circle())
