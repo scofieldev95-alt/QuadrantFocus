@@ -37,8 +37,19 @@ QuadrantFocus only checks Chrome while it's open, and never opens Chrome itself.
 
 ## Now and Breaks
 
-- **Now:** click the line under NOW to type what you're working on, and press Return when done. It clears at the start of each new day. The ring shows focus sessions finished today against your daily goal (8 by default; change it under "Daily goal" in the menu-bar item). The streak counts days in a row with at least one finished focus session.
+- **Now:** click the line under NOW to type what you're working on, and press Return when done. It clears at the start of each new day. It shows how much you've focused today against your daily goal, for example "1h 30m / 4h", and the ring fills as you go. The goal is hours of focus, 4 by default; change it under "Daily focus goal" in the menu-bar item. Every minute the focus timer runs counts. The streak counts days in a row with at least one finished focus session.
 - **Breaks:** shows a suggestion, such as stretching, resting your eyes, drinking water, walking or breathing. The shuffle button gives another idea, and **End** finishes a break early. When a break starts, the dial turns to Breaks by itself and turns back when focus starts again. The break notification includes the suggestion. To stop the dial turning, switch off "Turn to break ideas during breaks" in the menu-bar item.
+
+## Focus Stats
+
+Choose **Focus Stats…** in the menu bar menu to open a window of charts. It can go full screen, and the app shows in the Dock while it's open.
+
+- **Day / Week / Month / Year** at the top pick the range: minutes per hour, hours per weekday, hours per day of the month, or hours per month.
+- **◀ ▶** step to earlier periods, and **Now** jumps back to the current one.
+- The big number is the total for the period, with the change from the period before. Hover over a bar to see its own value.
+- The cards show finished sessions, how many days reached the daily focus goal (in Day view, how much is left today), the longest streak, and the best hour or day.
+
+Every minute the focus timer runs counts, including sessions you pause, skip or reset. Breaks and time the Mac is asleep don't count. The history is kept on this Mac in `~/Library/Application Support/QuadrantFocus/focus-history.json`, not in this repository.
 
 ## App icon
 

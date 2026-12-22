@@ -26,6 +26,7 @@ struct MenuContent: View {
     @Bindable var breaks: BreakIdeas
     @Bindable var dial: DialModel
     let dialController: DialController
+    let openStats: () -> Void
 
     var body: some View {
         Button(primaryTitle) { timer.toggle() }
@@ -50,8 +51,8 @@ struct MenuContent: View {
         Toggle("Start breaks automatically", isOn: $timer.autoStartBreaks)
         Toggle("Start focus automatically after breaks", isOn: $timer.autoStartFocus)
         Toggle("Play a sound when a phase ends", isOn: $timer.playSound)
-        Picker("Daily goal", selection: $today.dailyGoal) {
-            ForEach([2, 4, 6, 8, 10, 12], id: \.self) { Text("\($0) sessions").tag($0) }
+        Picker("Daily focus goal", selection: $today.dailyGoalHours) {
+            ForEach([1, 2, 3, 4, 5, 6, 8], id: \.self) { Text("\($0) h").tag($0) }
         }
         Toggle("Turn to break ideas during breaks", isOn: $breaks.showDuringBreaks)
 
@@ -79,6 +80,10 @@ struct MenuContent: View {
         if youtube.needsJavaScriptSetting {
             Text("For controls, in Chrome: View › Developer › Allow JavaScript from Apple Events")
         }
+
+        Divider()
+
+        Button("Focus Stats…") { openStats() }
 
         Divider()
 

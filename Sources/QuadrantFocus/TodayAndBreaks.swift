@@ -14,9 +14,13 @@ final class TodayModel {
         }
     }
 
-    var dailyGoal: Int {
-        didSet { defaults.set(dailyGoal, forKey: Key.goal) }
+    /// Daily goal: hours of focus (every minute the focus timer runs counts).
+    var dailyGoalHours: Int {
+        didSet { defaults.set(dailyGoalHours, forKey: Key.goalHours) }
     }
+
+    /// Where today's focus time comes from. Set by the app at launch.
+    @ObservationIgnored weak var focusLog: FocusLog?
 
     private var countDay: String
     private var storedCount: Int
@@ -28,7 +32,7 @@ final class TodayModel {
     private enum Key {
         static let intention = "todayIntention"
         static let intentionDay = "todayIntentionDay"
-        static let goal = "dailyGoal"
+        static let goalHours = "dailyGoalHours"
         static let countDay = "todayCountDay"
         static let count = "todayCount"
         static let streakDay = "streakLastDay"
@@ -39,7 +43,7 @@ final class TodayModel {
         let d = UserDefaults.standard
         let today = Self.dayString(Date())
         intention = d.string(forKey: Key.intentionDay) == today ? (d.string(forKey: Key.intention) ?? "") : ""
-        dailyGoal = d.object(forKey: Key.goal) as? Int ?? 8
+        dailyGoalHours = d.object(forKey: Key.goalHours) as? Int ?? 4
         countDay = d.string(forKey: Key.countDay) ?? today
         storedCount = d.integer(forKey: Key.count)
         streakLastDay = d.string(forKey: Key.streakDay) ?? ""
@@ -51,8 +55,17 @@ final class TodayModel {
         countDay == Self.dayString(Date()) ? storedCount : 0
     }
 
-    var goalProgress: Double {
-        dailyGoal > 0 ? min(1, Double(completedToday) / Double(dailyGoal)) : 0
+    var dailyGoalSeconds: TimeInterval { TimeInterval(dailyGoalHours * 3600) }
+
+    /// Seconds of focus so far today, including a stretch running now.
+    func focusToday(now: Date) -> TimeInterval {
+        guard let focusLog else { return 0 }
+        let day = FocusStats.period(.day, containing: now)
+        return FocusStats.focusSeconds(in: day, segments: focusLog.allSegments(now: now))
+    }
+
+    func goalProgress(now: Date) -> Double {
+        dailyGoalSeconds > 0 ? min(1, focusToday(now: now) / dailyGoalSeconds) : 0
     }
 
     /// Days in a row with at least one finished focus session (today or up to yesterday).

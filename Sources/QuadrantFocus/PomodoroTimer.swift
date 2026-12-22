@@ -31,8 +31,8 @@ final class PomodoroTimer {
         case paused(remaining: TimeInterval)
     }
 
-    private(set) var phase: PomodoroPhase = .focus
-    private(set) var runState: RunState = .idle
+    private(set) var phase: PomodoroPhase = .focus { didSet { reportFocusRunning() } }
+    private(set) var runState: RunState = .idle { didSet { reportFocusRunning() } }
     /// Focus sessions finished since the last long break.
     private(set) var completedInCycle = 0
     /// Length of the current phase, including any "+5 min" added.
@@ -51,6 +51,9 @@ final class PomodoroTimer {
     @ObservationIgnored var onPhaseFinished: ((PomodoroPhase, PomodoroPhase) -> Void)?
     /// Called whenever the phase changes, including skips.
     @ObservationIgnored var onPhaseChanged: ((PomodoroPhase) -> Void)?
+    /// Called when "the focus timer is running" turns on or off (for the focus history).
+    @ObservationIgnored var onFocusRunningChanged: ((Bool) -> Void)?
+    @ObservationIgnored private var lastReportedFocusRunning = false
     @ObservationIgnored private var ticker: Timer?
 
     private enum Key {
@@ -84,6 +87,8 @@ final class PomodoroTimer {
         if case .running = runState { return true }
         return false
     }
+
+    var isFocusRunning: Bool { phase == .focus && isRunning }
 
     var remaining: TimeInterval {
         switch runState {
@@ -200,6 +205,13 @@ final class PomodoroTimer {
         if natural {
             onPhaseFinished?(finished, phase)
         }
+    }
+
+    private func reportFocusRunning() {
+        let running = isFocusRunning
+        guard running != lastReportedFocusRunning else { return }
+        lastReportedFocusRunning = running
+        onFocusRunningChanged?(running)
     }
 
     private func startTicker() {

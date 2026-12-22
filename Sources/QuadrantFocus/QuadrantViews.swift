@@ -14,7 +14,7 @@ struct QuadrantContent: View {
         switch quadrant {
         case .timer: TimerQuadrant(timer: timer)
         case .music: MusicQuadrant(music: music, youtube: youtube)
-        case .today: TodayQuadrant(today: today)
+        case .today: TodayQuadrant(today: today, timer: timer)
         case .breaks: BreaksQuadrant(breaks: breaks, timer: timer)
         }
     }
@@ -161,11 +161,14 @@ struct YouTubePlayerView: View {
 
 struct TodayQuadrant: View {
     @Bindable var today: TodayModel
+    let timer: PomodoroTimer
 
     static let tint = Palette.accent
 
     var body: some View {
-        VStack(alignment: .trailing, spacing: 3) {
+        // timer.now ticks while the timer runs, so the time below counts up live.
+        let now = timer.isRunning ? timer.now : Date()
+        return VStack(alignment: .trailing, spacing: 3) {
             Text("NOW")
                 .font(.system(size: 9, weight: .bold))
                 .foregroundStyle(Self.tint)
@@ -177,8 +180,10 @@ struct TodayQuadrant: View {
                 .onSubmit { NSApp.keyWindow?.makeFirstResponder(nil) }
             HStack(spacing: 6) {
                 VStack(alignment: .trailing, spacing: 0) {
-                    Text("\(today.completedToday) of \(today.dailyGoal)")
+                    Text("\(FocusStats.durationText(today.focusToday(now: now))) / \(today.dailyGoalHours)h")
                         .font(.system(size: 13, weight: .semibold, design: .rounded).monospacedDigit())
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.8)
                         .foregroundStyle(Color.primary)
                     Text(today.streak == 1 ? "1-day streak" : "\(today.streak)-day streak")
                         .font(.system(size: 9, weight: .medium))
@@ -187,7 +192,7 @@ struct TodayQuadrant: View {
                 ZStack {
                     Circle().stroke(Color.primary.opacity(0.12), lineWidth: 4)
                     Circle()
-                        .trim(from: 0, to: today.goalProgress)
+                        .trim(from: 0, to: today.goalProgress(now: now))
                         .stroke(Self.tint, style: StrokeStyle(lineWidth: 4, lineCap: .round))
                         .rotationEffect(.degrees(-90))
                 }

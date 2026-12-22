@@ -8,7 +8,7 @@ struct QuadrantFocusApp: App {
 
     var body: some Scene {
         MenuBarExtra {
-            MenuContent(timer: appDelegate.timer, music: appDelegate.music, youtube: appDelegate.youtube, today: appDelegate.today, breaks: appDelegate.breaks, dial: appDelegate.dial, dialController: appDelegate.dialController)
+            MenuContent(timer: appDelegate.timer, music: appDelegate.music, youtube: appDelegate.youtube, today: appDelegate.today, breaks: appDelegate.breaks, dial: appDelegate.dial, dialController: appDelegate.dialController, openStats: { appDelegate.statsWindow.show() })
         } label: {
             MenuBarLabel(timer: appDelegate.timer, music: appDelegate.music, youtube: appDelegate.youtube)
         }
@@ -23,6 +23,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     let youtube = YouTubeMonitor()
     let today = TodayModel()
     let breaks = BreakIdeas()
+    let focusLog = FocusLog()
+    lazy var statsWindow = StatsWindowController(log: focusLog, today: today)
     lazy var dialController = DialController(
         timer: timer, dial: dial, music: music, youtube: youtube, today: today, breaks: breaks
     )
@@ -35,8 +37,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         NSApp.setActivationPolicy(.accessory)
 
         Notifier.setUp()
+        today.focusLog = focusLog
         timer.onPhaseFinished = { [weak self] finished, next in
             self?.announce(finished: finished, next: next)
+        }
+        timer.onFocusRunningChanged = { [weak self] running in
+            self?.focusLog.setFocusRunning(running)
         }
         timer.onPhaseChanged = { [weak self] phase in
             self?.handleMusicOnPhaseChange(phase)
@@ -64,8 +70,22 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         NSWorkspace.shared.notificationCenter.addObserver(
             forName: NSWorkspace.didWakeNotification, object: nil, queue: .main
         ) { [weak self] _ in
-            MainActor.assumeIsolated { self?.timer.tick() }
+            MainActor.assumeIsolated {
+                guard let self else { return }
+                self.timer.tick()
+                // Sleep doesn't count as focus: pick the history back up from now.
+                self.focusLog.setFocusRunning(self.timer.isFocusRunning)
+            }
         }
+        NSWorkspace.shared.notificationCenter.addObserver(
+            forName: NSWorkspace.willSleepNotification, object: nil, queue: .main
+        ) { [weak self] _ in
+            MainActor.assumeIsolated { self?.focusLog.setFocusRunning(false) }
+        }
+    }
+
+    func applicationWillTerminate(_ notification: Notification) {
+        focusLog.setFocusRunning(false)
     }
 
     private func announce(finished: PomodoroPhase, next: PomodoroPhase) {
@@ -73,6 +93,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         let body: String
         if finished == .focus {
             today.recordFocusSession()
+            focusLog.recordFinishedSession()
             title = "Focus session done"
             let idea = "\(breaks.current.title): \(breaks.current.detail.lowercased())."
             body = timer.isRunning
